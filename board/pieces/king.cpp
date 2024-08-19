@@ -1,0 +1,14 @@
+#include "king.h"
+
+King::King(Vect p, bool color)
+:Piece(p, color, 'K', std::vector<Vect>({
+    Vect(0,1), Vect(0,-1), Vect(1,0), Vect(-1,0),
+    Vect(1,1), Vect(-1,-1), Vect(-1,1), Vect(1,-1)
+}), true){
+    
+}
+
+std::vector<Vect> King::getPossibleMoves(){
+    std::vector<Vect> possibleMoves = this->getDefaultPossibleMoves();
+    return possibleMoves;
+}
