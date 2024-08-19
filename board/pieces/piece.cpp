@@ -50,7 +50,7 @@ std::vector<Vect> Piece::getDefaultPossibleMoves(){
         Vect currMove;
         do{ 
             int i=1;
-            currMove = mDir + this->pos*(i++);
+            currMove = mDir*(i++) + this->pos;
 
             if(validChessPos(currMove)){
                 possibleMoves.push_back(currMove);
