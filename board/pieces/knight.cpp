@@ -7,7 +7,7 @@ Knight::Knight(Vect p, bool color)
     
 }
 
-std::vector<Vect> Knight::getPossibleMoves(){
-    std::vector<Vect> possibleMoves = this->getDefaultPossibleMoves();
+std::vector<Vect> Knight::getPossibleMoves(Board* board){
+    std::vector<Vect> possibleMoves = this->getDefaultPossibleMoves(board);
     return possibleMoves;
 }

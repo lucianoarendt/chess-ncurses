@@ -43,7 +43,7 @@ Piece::Piece(Vect p, bool color, char name, std::vector<Vect> movDirs, bool rest
     this->restrained = restrained;
 }
 
-std::vector<Vect> Piece::getDefaultPossibleMoves(){
+std::vector<Vect> Piece::getDefaultPossibleMoves(Board* board){
     std::vector<Vect> possibleMoves;
 
     for(auto mDir: *this->movDirs){

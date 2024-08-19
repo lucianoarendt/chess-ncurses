@@ -1,6 +1,7 @@
 #ifndef _NC_PIECE_
 #define _NC_PIECE_
 #include <vector>
+#include "../board.h"
 
 bool validChessPos(Vect pos);
 
@@ -24,9 +25,9 @@ protected:
 
     Piece(Vect p, bool color, char name, std::vector<Vect> movDirs, bool restrained=false);
 
-    std::vector<Vect> getDefaultPossibleMoves();
+    std::vector<Vect> getDefaultPossibleMoves(Board* board);
 public:
-    virtual std::vector<Vect> getPossibleMoves();
+    virtual std::vector<Vect> getPossibleMoves(Board* board);
     char getName();
 };
 

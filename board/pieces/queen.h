@@ -6,7 +6,7 @@
 class Queen : public Piece{
     public:
         Queen(Vect p, bool color);
-        std::vector<Vect> getPossibleMoves() override;
+        std::vector<Vect> getPossibleMoves(Board* board) override;
 };
 
 #endif

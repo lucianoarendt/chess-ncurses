@@ -7,7 +7,7 @@ Rook::Rook(Vect p, bool color)
     
 }
 
-std::vector<Vect> Rook::getPossibleMoves(){
-    std::vector<Vect> possibleMoves = this->getDefaultPossibleMoves();
+std::vector<Vect> Rook::getPossibleMoves(Board* board){
+    std::vector<Vect> possibleMoves = this->getDefaultPossibleMoves(board);
     return possibleMoves;
 }

@@ -6,7 +6,7 @@
 class Rook : public Piece{
     public:
         Rook(Vect p, bool color);
-        std::vector<Vect> getPossibleMoves() override;
+        std::vector<Vect> getPossibleMoves(Board* board) override;
 };
 
 #endif

@@ -7,7 +7,7 @@ Bishop::Bishop(Vect p, bool color)
     
 }
 
-std::vector<Vect> Bishop::getPossibleMoves(){
-    std::vector<Vect> possibleMoves = this->getDefaultPossibleMoves();
+std::vector<Vect> Bishop::getPossibleMoves(Board* board){
+    std::vector<Vect> possibleMoves = this->getDefaultPossibleMoves(board);
     return possibleMoves;
 }

@@ -6,7 +6,7 @@
 class Bishop : public Piece{
     public:
         Bishop(Vect p, bool color);
-        std::vector<Vect> getPossibleMoves() override;
+        std::vector<Vect> getPossibleMoves(Board* board) override;
 };
 
 #endif

@@ -8,7 +8,7 @@ King::King(Vect p, bool color)
     
 }
 
-std::vector<Vect> King::getPossibleMoves(){
-    std::vector<Vect> possibleMoves = this->getDefaultPossibleMoves();
+std::vector<Vect> King::getPossibleMoves(Board* board){
+    std::vector<Vect> possibleMoves = this->getDefaultPossibleMoves(board);
     return possibleMoves;
 }
