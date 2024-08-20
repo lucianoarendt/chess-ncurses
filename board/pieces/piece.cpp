@@ -53,6 +53,15 @@ std::vector<Vect> Piece::getDefaultPossibleMoves(Board* board){
             currMove = mDir*(i++) + this->pos;
 
             if(validChessPos(currMove)){
+
+                Piece* p = board->getPiece(currMove);
+                if(p != NULL){ //stops moving in the current direction if finds a piece
+                    if(p->color != board->getTurnColor()) //if the piece found is in the oposite side adds the square as a possible move
+                        possibleMoves.push_back(currMove);
+
+                    break;
+                }
+
                 possibleMoves.push_back(currMove);
             }
         }while(validChessPos(currMove) && !this->restrained);

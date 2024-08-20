@@ -5,11 +5,12 @@
 class Board{
 private:
     Piece* board[8][8];
-    bool turn = 1;
+    bool turnColor = 1;
 public:
     Board();
     Piece* getPiece(Vect pos);
     bool move(Vect ipos, Vect fpos);
+    bool getTurnColor();
 };
 
 #endif

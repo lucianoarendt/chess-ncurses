@@ -9,3 +9,7 @@ Board::Board(){
 Piece* Board::getPiece(Vect pos){
     return this->board[pos.x][pos.y];
 }
+
+bool Board::getTurnColor(){
+    return this->turnColor;
+}

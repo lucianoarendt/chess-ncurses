@@ -9,8 +9,12 @@ std::vector<Vect> Pawn::getPossibleMoves(Board* board){
     std::vector<Vect> possibleMoves(2);
     Vect dir = this->color?Vect(0,1):Vect(0,-1);
 
-    possibleMoves.push_back(this->pos+dir);
-    if(this->firstMove){
-        possibleMoves.push_back(this->pos+dir*2);
+    Vect currMove = this->pos+dir;
+    if(board->getPiece(currMove) == NULL)
+        possibleMoves.push_back(currMove);
+    
+    currMove = this->pos+dir*2;
+    if(this->firstMove && board->getPiece(currMove) == NULL){
+        possibleMoves.push_back(currMove);
     }
 }
