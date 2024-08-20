@@ -13,6 +13,8 @@ public:
     Vect operator+(Vect const& obj);
     Vect operator-(Vect const& obj);
     Vect operator*(int obj);
+    bool operator==(Vect const& obj);
+    bool operator!=(Vect const& obj);
 };
 
 class Piece{
@@ -29,6 +31,8 @@ protected:
 public:
     virtual std::vector<Vect> getPossibleMoves(Board* board);
     char getName();
+    Vect getPos();
+    void setPos(Vect pos);
 };
 
 #endif

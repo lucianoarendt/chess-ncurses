@@ -30,6 +30,13 @@ Vect Vect::operator*(int obj){
     return ret;
 }
 
+bool Vect::operator==(Vect const& obj){
+    return this->x == obj.x && this->y == obj.y;
+}
+bool Vect::operator!=(Vect const& obj){
+    return !(this->x == obj.x && this->y == obj.y);
+}
+
 Piece::Piece(Vect p, bool color, char name, std::vector<Vect> movDirs, bool restrained=false){
     this->name = name;
 
@@ -72,4 +79,12 @@ std::vector<Vect> Piece::getDefaultPossibleMoves(Board* board){
 
 char Piece::getName(){
     return this->name;
+}
+
+void Piece::setPos(Vect pos){
+    this->pos = pos;
+}
+
+Vect Piece::getPos(){
+    return this->pos;
 }
