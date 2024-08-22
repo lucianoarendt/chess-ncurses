@@ -18,6 +18,28 @@ bool Board::getTurnColor(){
     return this->turnColor;
 }
 
+
+//TO_OPTIMIZE AND TO_REFACTOR
+bool Board::isStalemate(){
+    for(Piece* p: this->pieces[this->turnColor]){
+        for(Vect pMoves: p->getPossibleMoves(this)){
+            //The resulting board should not have a check in the current color king
+            Piece* captured = this->getPiece(pMoves);
+            this->board[pMoves.x][pMoves.y] = p;
+            if(!this->hasCheck(this->turnColor)){
+                this->board[p->getPos().x][p->getPos().y] = p;
+                this->board[pMoves.x][pMoves.y] = captured;
+                
+                return false;
+            } 
+            this->board[p->getPos().x][p->getPos().y] = p;
+            this->board[pMoves.x][pMoves.y] = captured;
+        }
+    }
+
+    return false;
+}
+
 //if the given movement is invalid returns false 
 //if it is valid the piece moves and the functions returns true
 bool Board::move(Vect ipos, Vect fpos){
@@ -34,18 +56,20 @@ bool Board::move(Vect ipos, Vect fpos){
     if(!FOUND(possibleMoves, fpos)) return false;
 
     //The resulting board should not have a check in the current color king
-    Piece* eaten = this->getPiece(fpos);
+    Piece* captured = this->getPiece(fpos);
     this->board[fpos.x][fpos.y] = this->getPiece(ipos);
     if(this->hasCheck(this->turnColor)){
         this->board[ipos.x][ipos.y] = this->getPiece(fpos);
-        this->board[fpos.x][fpos.y] = eaten;
+        this->board[fpos.x][fpos.y] = captured;
         
         return false;
     } 
 
-    //if all the above criteria are met, kills the eaten piece, if there is one,
-    //and returns true;
-    if(eaten!=NULL) eaten->kill();
+    //if all the above criteria are met, kills the captured piece, if there is one,
+    //set the final position of the moved piece and returns true;
+    if(captured!=NULL) captured->kill();
+    this->getPiece(fpos)->setPos(fpos);
+    this->turnColor = !this->turnColor;
     return true;
 }
 

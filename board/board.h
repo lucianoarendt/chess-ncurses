@@ -12,6 +12,7 @@ private:
 public:
     Board();
     Piece* getPiece(Vect pos);
+    bool isStalemate();
     bool move(Vect ipos, Vect fpos);
     bool hasCheck(bool color);
     bool getTurnColor();
