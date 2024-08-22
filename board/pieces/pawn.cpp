@@ -17,4 +17,15 @@ std::vector<Vect> Pawn::getPossibleMoves(Board* board){
     if(this->firstMove && board->getPiece(currMove) == NULL){
         possibleMoves.push_back(currMove);
     }
+
+    Vect left(-1,0), right(1,0);
+    if(board->getPiece(left+dir)->getColor() != this->getColor()){
+        possibleMoves.push_back(left+dir);
+    }
+
+    if(board->getPiece(right+dir)->getColor() != this->getColor()){
+        possibleMoves.push_back(right+dir);
+    }
+
+    return possibleMoves;
 }
