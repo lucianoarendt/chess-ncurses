@@ -53,6 +53,11 @@ Piece::Piece(Vect p, bool color, char name, std::vector<Vect> movDirs, bool rest
 std::vector<Vect> Piece::getDefaultPossibleMoves(Board* board){
     std::vector<Vect> possibleMoves;
 
+    //if the piece is dead there are no possible moves;
+    if(!this->isAlive()){
+        return possibleMoves;
+    }
+
     for(auto mDir: *this->movDirs){
         Vect currMove;
         do{ 
@@ -77,6 +82,10 @@ std::vector<Vect> Piece::getDefaultPossibleMoves(Board* board){
     return possibleMoves;
 }
 
+bool Piece::getColor(){
+    return this->color;
+}
+
 char Piece::getName(){
     return this->name;
 }
@@ -87,4 +96,12 @@ void Piece::setPos(Vect pos){
 
 Vect Piece::getPos(){
     return this->pos;
+}
+
+void Piece::kill(){
+    this->pos = Vect(-1,-1);
+}
+
+bool Piece::isAlive(){
+    return this->pos.x>=0 && this->pos.y>=0;
 }

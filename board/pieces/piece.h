@@ -31,8 +31,11 @@ protected:
 public:
     virtual std::vector<Vect> getPossibleMoves(Board* board);
     char getName();
+    bool getColor();
     Vect getPos();
     void setPos(Vect pos);
+    void kill();
+    bool isAlive();
 };
 
 #endif
