@@ -17,6 +17,11 @@ Piece* Board::getPiece(Pos pos){
     return this->board[pos.x][pos.y];
 }
 
+void Board::place(Piece *p){
+    if(p == nullptr) return;
+    this->board[p->getPos().x][p->getPos().y] = p;
+}
+
 bool Board::getTurnColor(){
     return this->turnColor;
 }
@@ -70,7 +75,6 @@ bool Board::move(Pos ipos, Pos fpos){
 
     //if all the above criteria are met, kills the captured piece, if there is one,
     //set the final position of the moved piece and returns true;
-    if(captured!=NULL) captured->kill();
     this->getPiece(fpos)->setPos(fpos);
     this->turnColor = !this->turnColor;
     return true;

@@ -55,3 +55,8 @@ add_executable(pawn_edge_tests tests/pawn_edge_test.cpp)
 target_link_libraries(pawn_edge_tests PRIVATE chess_core)
 add_test(NAME pawn_edge COMMAND pawn_edge_tests)
 set_tests_properties(pawn_edge PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure
+
+add_executable(rook_blocked_tests tests/rook_blocked_test.cpp)
+target_link_libraries(rook_blocked_tests PRIVATE chess_core)
+add_test(NAME rook_blocked COMMAND rook_blocked_tests)
+set_tests_properties(rook_blocked PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure

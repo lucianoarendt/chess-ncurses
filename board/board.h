@@ -14,6 +14,7 @@ private:
 public:
     Board();
     Piece* getPiece(Pos pos);
+    void place(Piece* pos);
     bool isStalemate();
     bool move(Pos ipos, Pos fpos);
     bool hasCheck(bool color);

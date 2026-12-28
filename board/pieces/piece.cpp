@@ -18,11 +18,6 @@ Piece::Piece(Pos p, bool color, char name, std::vector<Pos> movDirs, bool restra
 std::vector<Pos> Piece::getDefaultPossibleMoves(Board* board){
     std::vector<Pos> possibleMoves;
 
-    //if the piece is dead there are no possible moves;
-    if(!this->isAlive()){
-        return possibleMoves;
-    }
-
     for(auto mDir: *this->movDirs){
         Pos currMove;
         int i=1;
@@ -33,7 +28,7 @@ std::vector<Pos> Piece::getDefaultPossibleMoves(Board* board){
 
                 Piece* p = board->getPiece(currMove);
                 if(p != NULL){ //stops moving in the current direction if finds a piece
-                    if(p->color != board->getTurnColor()) //if the piece found is in the oposite side adds the square as a possible move
+                    if(p->color != this->color) //if the piece found is in the oposite side adds the square as a possible move
                         possibleMoves.push_back(currMove);
 
                     break;
@@ -61,12 +56,4 @@ void Piece::setPos(Pos pos){
 
 Pos Piece::getPos(){
     return this->pos;
-}
-
-void Piece::kill(){
-    this->pos = Pos(-1,-1);
-}
-
-bool Piece::isAlive(){
-    return this->pos.x>=0 && this->pos.y>=0;
 }

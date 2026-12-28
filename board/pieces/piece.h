@@ -23,8 +23,6 @@ public:
     bool getColor();
     Pos getPos();
     void setPos(Pos pos);
-    void kill();
-    bool isAlive();
 };
 
 #endif
