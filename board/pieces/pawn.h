@@ -7,8 +7,8 @@ class Pawn : public Piece{
     private:
         bool firstMove = true;
     public:
-        Pawn(Vect p, bool color);
-        std::vector<Vect> getPossibleMoves(Board* board) override;
+        Pawn(Pos p, bool color);
+        std::vector<Pos> getPossibleMoves(Board* board) override;
 };
 
 #endif

@@ -5,8 +5,8 @@
 
 class King : public Piece{
     public:
-        King(Vect p, bool color);
-        std::vector<Vect> getPossibleMoves(Board* board) override;
+        King(Pos p, bool color);
+        std::vector<Pos> getPossibleMoves(Board* board) override;
 };
 
 #endif

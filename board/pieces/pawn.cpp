@@ -1,32 +1,38 @@
 #include "pawn.h"
+#include "../board.h"
 
-Pawn::Pawn(Vect p, bool color)
-:Piece(p, color, 'P', std::vector<Vect>(0), true){
+Pawn::Pawn(Pos p, bool color)
+:Piece(p, color, 'P', std::vector<Pos>(0), true){
     
 }
 
-std::vector<Vect> Pawn::getPossibleMoves(Board* board){
-    std::vector<Vect> possibleMoves(2);
-    Vect dir = this->color?Vect(0,1):Vect(0,-1);
+std::vector<Pos> Pawn::getPossibleMoves(Board* board){
+    std::vector<Pos> possibleMoves;
+    Pos dir = this->color?Pos(0,1):Pos(0,-1);
 
-    Vect currMove = this->pos+dir;
-    if(board->getPiece(currMove) == NULL)
-        possibleMoves.push_back(currMove);
+    auto addPossibleMove = [&](Pos p) {
+        if(validChessPos(p)) possibleMoves.push_back(p);
+    };
+
+    Pos currMove = this->pos+dir;
+    if(board->getPiece(currMove) == NULL){
+        addPossibleMove(currMove);
+    }
     
     currMove = this->pos+dir*2;
     if(this->firstMove && board->getPiece(currMove) == NULL){
-        possibleMoves.push_back(currMove);
+        addPossibleMove(currMove);
     }
 
-    Vect left(-1,0), right(1,0);
-    Piece* toCapturePiece = board->getPiece(left+dir);
+    Pos left(-1,0), right(1,0);
+    Piece* toCapturePiece = board->getPiece(left+dir+pos);
     if(toCapturePiece!=NULL && toCapturePiece->getColor() != this->getColor()){
-        possibleMoves.push_back(left+dir);
+        addPossibleMove(left+dir+pos);
     }
 
-    toCapturePiece = board->getPiece(right+dir);
+    toCapturePiece = board->getPiece(right+dir+pos);
     if(toCapturePiece!=NULL && toCapturePiece->getColor() != this->getColor()){
-        possibleMoves.push_back(right+dir);
+        addPossibleMove(right+dir+pos);
     }
 
     return possibleMoves;

@@ -1,0 +1,57 @@
+cmake_minimum_required(VERSION 3.20)
+project(chess_ncurses LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# 1. Core: chess rules, no ncurses
+add_library(chess_core
+    board/pos.cpp
+    board/board.cpp
+    board/pieces/piece.cpp
+    board/pieces/pawn.cpp
+    board/pieces/knight.cpp
+    board/pieces/bishop.cpp
+    board/pieces/rook.cpp
+    board/pieces/queen.cpp
+    board/pieces/king.cpp
+)
+target_include_directories(chess_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_compile_options(chess_core PRIVATE -Wall -Wextra)
+target_compile_options(chess_core PUBLIC -fsanitize=undefined -fno-sanitize-recover=all)
+target_link_options(chess_core PUBLIC -fsanitize=undefined)
+
+# 2. UI: the only target that knows about ncurses
+set(CURSES_NEED_WIDE TRUE)
+find_package(Curses REQUIRED)
+
+add_executable(chess_tui main.cpp)
+target_include_directories(chess_tui PRIVATE ${CURSES_INCLUDE_DIRS})
+target_link_libraries(chess_tui PRIVATE chess_core ${CURSES_LIBRARIES})
+target_compile_options(chess_tui PRIVATE -Wall -Wextra)
+
+enable_testing()
+add_executable(chess_tests tests/pos_test.cpp)
+target_link_libraries(chess_tests PRIVATE chess_core)
+add_test(NAME pos COMMAND chess_tests)
+
+add_executable(rook_tests tests/rook_test.cpp)
+target_link_libraries(rook_tests PRIVATE chess_core)
+add_test(NAME rook COMMAND rook_tests)
+set_tests_properties(rook PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure
+
+add_executable(knight_tests tests/knight_test.cpp)
+target_link_libraries(knight_tests PRIVATE chess_core)
+add_test(NAME knight COMMAND knight_tests)
+set_tests_properties(knight PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure
+
+add_executable(pawn_tests tests/pawn_test.cpp)
+target_link_libraries(pawn_tests PRIVATE chess_core)
+add_test(NAME pawn COMMAND pawn_tests)
+set_tests_properties(pawn PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure
+
+add_executable(pawn_edge_tests tests/pawn_edge_test.cpp)
+target_link_libraries(pawn_edge_tests PRIVATE chess_core)
+add_test(NAME pawn_edge COMMAND pawn_edge_tests)
+set_tests_properties(pawn_edge PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure

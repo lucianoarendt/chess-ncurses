@@ -1,13 +1,13 @@
 #include "rook.h"
 
-Rook::Rook(Vect p, bool color)
-:Piece(p, color, 'R', std::vector<Vect>({
-    Vect(0,1), Vect(0,-1), Vect(1,0), Vect(-1,0)
+Rook::Rook(Pos p, bool color)
+:Piece(p, color, 'R', std::vector<Pos>({
+    Pos(0,1), Pos(0,-1), Pos(1,0), Pos(-1,0)
 }), false){
     
 }
 
-std::vector<Vect> Rook::getPossibleMoves(Board* board){
-    std::vector<Vect> possibleMoves = this->getDefaultPossibleMoves(board);
+std::vector<Pos> Rook::getPossibleMoves(Board* board){
+    std::vector<Pos> possibleMoves = this->getDefaultPossibleMoves(board);
     return possibleMoves;
 }

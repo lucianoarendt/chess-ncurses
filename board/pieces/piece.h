@@ -1,39 +1,28 @@
 #ifndef _NC_PIECE_
 #define _NC_PIECE_
 #include <vector>
-#include "../board.h"
+#include "../pos.h"
 
-bool validChessPos(Vect pos);
 
-class Vect{
-public:
-    int x, y;
-    Vect(int x=0, int y=0);
-
-    Vect operator+(Vect const& obj);
-    Vect operator-(Vect const& obj);
-    Vect operator*(int obj);
-    bool operator==(Vect const& obj);
-    bool operator!=(Vect const& obj);
-};
+class Board;
 
 class Piece{
 protected:
-    Vect pos;
-    std::vector<Vect> *movDirs;
+    Pos pos;
+    std::vector<Pos> *movDirs;
     char name;
     bool color;
     bool restrained;
 
-    Piece(Vect p, bool color, char name, std::vector<Vect> movDirs, bool restrained=false);
+    Piece(Pos p, bool color, char name, std::vector<Pos> movDirs, bool restrained=false);
 
-    std::vector<Vect> getDefaultPossibleMoves(Board* board);
+    std::vector<Pos> getDefaultPossibleMoves(Board* board);
 public:
-    virtual std::vector<Vect> getPossibleMoves(Board* board);
+    virtual std::vector<Pos> getPossibleMoves(Board* board) = 0;
     char getName();
     bool getColor();
-    Vect getPos();
-    void setPos(Vect pos);
+    Pos getPos();
+    void setPos(Pos pos);
     void kill();
     bool isAlive();
 };

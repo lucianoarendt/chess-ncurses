@@ -1,13 +1,13 @@
 #include "bishop.h"
 
-Bishop::Bishop(Vect p, bool color)
-:Piece(p, color, 'K', std::vector<Vect>({
-    Vect(1,1), Vect(-1,-1), Vect(-1,1), Vect(1,-1)
+Bishop::Bishop(Pos p, bool color)
+:Piece(p, color, 'B', std::vector<Pos>({
+    Pos(1,1), Pos(-1,-1), Pos(-1,1), Pos(1,-1)
 }), false){
     
 }
 
-std::vector<Vect> Bishop::getPossibleMoves(Board* board){
-    std::vector<Vect> possibleMoves = this->getDefaultPossibleMoves(board);
+std::vector<Pos> Bishop::getPossibleMoves(Board* board){
+    std::vector<Pos> possibleMoves = this->getDefaultPossibleMoves(board);
     return possibleMoves;
 }

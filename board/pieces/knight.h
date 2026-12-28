@@ -5,8 +5,8 @@
 
 class Knight : public Piece{
     public:
-        Knight(Vect p, bool color);
-        std::vector<Vect> getPossibleMoves(Board* board) override;
+        Knight(Pos p, bool color);
+        std::vector<Pos> getPossibleMoves(Board* board) override;
 };
 
 #endif

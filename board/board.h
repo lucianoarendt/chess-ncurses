@@ -1,6 +1,8 @@
 #ifndef _NCC_BOARD_
 #define _NCC_BOARD_
-#include "pieces/piece.h"
+#include "pos.h"
+
+class Piece;
 
 class Board{
 private:
@@ -11,9 +13,9 @@ private:
     bool turnColor = 1;
 public:
     Board();
-    Piece* getPiece(Vect pos);
+    Piece* getPiece(Pos pos);
     bool isStalemate();
-    bool move(Vect ipos, Vect fpos);
+    bool move(Pos ipos, Pos fpos);
     bool hasCheck(bool color);
     bool getTurnColor();
 };

@@ -1,57 +1,22 @@
+#include "../board.h"
+#include "../pos.h"
 #include "piece.h"
 
-bool validChessPos(Vect pos){
-    return !(
-        pos.x < 0 || pos.x > 8 || pos.y < 0 || pos.y > 8
-    );
-}
-
-Vect Vect::operator+(Vect const& obj){
-    Vect ret;
-    ret.x += obj.x;
-    ret.y += obj.y;
-
-    return ret;
-};
-
-Vect Vect::operator-(Vect const& obj){
-    Vect ret;
-    ret.x -= obj.x;
-    ret.y -= obj.y;
-
-    return ret;
-};
-
-Vect Vect::operator*(int obj){
-    Vect ret;
-    ret.x *= obj;
-    ret.y *= obj;
-
-    return ret;
-}
-
-bool Vect::operator==(Vect const& obj){
-    return this->x == obj.x && this->y == obj.y;
-}
-bool Vect::operator!=(Vect const& obj){
-    return !(this->x == obj.x && this->y == obj.y);
-}
-
-Piece::Piece(Vect p, bool color, char name, std::vector<Vect> movDirs, bool restrained=false){
+Piece::Piece(Pos p, bool color, char name, std::vector<Pos> movDirs, bool restrained){
     this->name = name;
 
     this->pos.x = p.x;
     this->pos.y = p.y;
 
-    this->movDirs = new std::vector<Vect>(movDirs);
+    this->movDirs = new std::vector<Pos>(movDirs);
 
     this->color = color;
 
     this->restrained = restrained;
 }
 
-std::vector<Vect> Piece::getDefaultPossibleMoves(Board* board){
-    std::vector<Vect> possibleMoves;
+std::vector<Pos> Piece::getDefaultPossibleMoves(Board* board){
+    std::vector<Pos> possibleMoves;
 
     //if the piece is dead there are no possible moves;
     if(!this->isAlive()){
@@ -59,9 +24,9 @@ std::vector<Vect> Piece::getDefaultPossibleMoves(Board* board){
     }
 
     for(auto mDir: *this->movDirs){
-        Vect currMove;
+        Pos currMove;
+        int i=1;
         do{ 
-            int i=1;
             currMove = mDir*(i++) + this->pos;
 
             if(validChessPos(currMove)){
@@ -90,16 +55,16 @@ char Piece::getName(){
     return this->name;
 }
 
-void Piece::setPos(Vect pos){
+void Piece::setPos(Pos pos){
     this->pos = pos;
 }
 
-Vect Piece::getPos(){
+Pos Piece::getPos(){
     return this->pos;
 }
 
 void Piece::kill(){
-    this->pos = Vect(-1,-1);
+    this->pos = Pos(-1,-1);
 }
 
 bool Piece::isAlive(){
