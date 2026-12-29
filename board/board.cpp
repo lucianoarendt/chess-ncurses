@@ -31,8 +31,7 @@ bool Board::getTurnColor(){
     return this->turnColor;
 }
 
-//TO_OPTIMIZE AND TO_REFACTOR
-bool Board::isStalemate(){
+bool Board::hasLegalMoves(){
     for(auto& row: this->board){
         for(Piece* p: row){
             if(p != nullptr && p->getColor() == this->turnColor)
@@ -42,15 +41,29 @@ bool Board::isStalemate(){
                 if(!this->hasCheck(this->turnColor)){
                     this->undoMoveBrute(m);
                     
-                    return false;
+                    return true;
                 } 
                 this->undoMoveBrute(m);
             }
         }
     }
 
-    if(this->hasCheck(this->turnColor)) return false;
-    return true;
+    return false;
+}
+
+bool Board::isCheckmate(){
+    return (
+        !this->hasLegalMoves() &&
+        this->hasCheck(this->turnColor)
+    );
+}
+
+//TO_OPTIMIZE AND TO_REFACTOR
+bool Board::isStalemate(){
+    return (
+        !this->hasLegalMoves() &&
+        !this->hasCheck(this->turnColor)
+    );
 }
 
 bool Board::isEnPassantTarget(const Pos& pos) const {

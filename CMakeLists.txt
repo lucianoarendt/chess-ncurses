@@ -100,3 +100,8 @@ add_executable(stalemate_tests tests/stalemate_test.cpp)
 target_link_libraries(stalemate_tests PRIVATE chess_core)
 add_test(NAME stalemate COMMAND stalemate_tests)
 set_tests_properties(stalemate PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure
+
+add_executable(checkmate_tests tests/checkmate_test.cpp)
+target_link_libraries(checkmate_tests PRIVATE chess_core)
+add_test(NAME checkmate COMMAND checkmate_tests)
+set_tests_properties(checkmate PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure

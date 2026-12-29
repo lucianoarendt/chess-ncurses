@@ -17,13 +17,15 @@ private:
 
     std::optional<Pos> enPassantTarget;
     bool isEnPassantCapture(Piece* p, Pos to);
+    bool hasLegalMoves();
 public:
     Board();
     Piece* getPiece(Pos pos);
     void place(Piece* pos);
-    bool isStalemate();
     bool move(Pos ipos, Pos fpos);
     bool hasCheck(bool color);
+    bool isStalemate();
+    bool isCheckmate();
     bool getTurnColor();
 
     bool isEnPassantTarget(const Pos& pos) const;
