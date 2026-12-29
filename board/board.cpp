@@ -3,6 +3,7 @@
 #include "pieces/piece.h"
 #include "vector"
 #include <algorithm>
+#include <cstdlib>
 
 template <typename Container, typename T>
 bool found(const Container& vec, const T& item) {
@@ -54,23 +55,46 @@ bool Board::isStalemate(){
     return false;
 }
 
-Piece* Board::moveBrute(Piece *p, Pos pos){
-    Piece* captured = this->board[pos.x][pos.y];
-
-    this->board[pos.x][pos.y] = p;
-
-    this->board[p->getPos().x][p->getPos().y] = nullptr;
-    p->setPos(pos);
-    
-    return captured;
+bool Board::isEnPassantTarget(const Pos& pos) const {
+    return enPassantTarget == pos;
 }
 
-void Board::undoMoveBrute(Piece *captured, Pos ipos, Pos fpos){
-    Piece* movingPiece = this->getPiece(fpos);
-    this->board[ipos.x][ipos.y] = movingPiece;
-    this->board[fpos.x][fpos.y] = captured;
+bool Board::isEnPassantCapture(Piece *p, Pos to){
+    return this->isEnPassantTarget(to) && p->getName() == 'P';
+}
 
-    movingPiece->setPos(ipos);
+Move Board::moveBrute(Pos from, Pos to){
+    Pos capturedAt;
+    Piece* movingPiece = this->getPiece(from);
+
+    if(isEnPassantCapture(movingPiece, to)){
+        capturedAt.x = to.x;
+        capturedAt.y = from.y;
+    }else{
+        capturedAt = to;
+    }
+
+    Piece* captured = this->getPiece(capturedAt);
+
+    Move ret{movingPiece, from, to, captured, capturedAt};
+    this->board[to.x][to.y] = movingPiece;
+
+    this->board[from.x][from.y] = nullptr;
+    if(isEnPassantCapture(movingPiece, to)) this->board[capturedAt.x][capturedAt.y] = nullptr;
+    
+    movingPiece->setPos(to);
+    
+    return ret;
+}
+
+void Board::undoMoveBrute(Move m){
+    this->board[m.to.x][m.to.y] = nullptr;
+    this->board[m.from.x][m.from.y] = m.moved;
+    this->board[m.capturedAt.x][m.capturedAt.y] = m.captured;
+
+
+
+    m.moved->setPos(m.from);
 }
 
 //if the given movement is invalid returns false 
@@ -89,12 +113,16 @@ bool Board::move(Pos ipos, Pos fpos){
     if(!found(possibleMoves, fpos)) return false;
 
     //The resulting board should not have a check in the current color king
-    Piece* captured = this->moveBrute(movingPiece, fpos);
+    Move move = this->moveBrute(ipos, fpos);
     if(this->hasCheck(this->turnColor)){
-        this->undoMoveBrute(captured, ipos, fpos);
+        this->undoMoveBrute(move);
         
         return false;
     } 
+
+    enPassantTarget = std::nullopt;
+    if(move.moved->getName() == 'P' && abs(move.to.y - move.from.y) == 2)
+        enPassantTarget = move.to - Pos(0,move.moved->getColor()?1:-1);
 
     //Pass the turn to the other color
     this->turnColor = !this->turnColor;

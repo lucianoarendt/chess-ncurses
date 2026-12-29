@@ -85,3 +85,18 @@ add_executable(pawn_double_step_tests tests/pawn_double_step_test.cpp)
 target_link_libraries(pawn_double_step_tests PRIVATE chess_core)
 add_test(NAME pawn_double_step COMMAND pawn_double_step_tests)
 set_tests_properties(pawn_double_step PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure
+
+add_executable(en_passant_capture_tests tests/en_passant_capture_test.cpp)
+target_link_libraries(en_passant_capture_tests PRIVATE chess_core)
+add_test(NAME en_passant_capture COMMAND en_passant_capture_tests)
+set_tests_properties(en_passant_capture PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure
+
+add_executable(en_passant_rules_tests tests/en_passant_rules_test.cpp)
+target_link_libraries(en_passant_rules_tests PRIVATE chess_core)
+add_test(NAME en_passant_rules COMMAND en_passant_rules_tests)
+set_tests_properties(en_passant_rules PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure
+
+add_executable(stalemate_tests tests/stalemate_test.cpp)
+target_link_libraries(stalemate_tests PRIVATE chess_core)
+add_test(NAME stalemate COMMAND stalemate_tests)
+set_tests_properties(stalemate PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure
