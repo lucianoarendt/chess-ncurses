@@ -1,6 +1,7 @@
 #undef NDEBUG  // keep assert enabled in every build type
 #include <algorithm>
 #include <cassert>
+#include <memory>
 #include <vector>
 #include "../board/board.h"
 #include "../board/pieces/knight.h"
@@ -14,16 +15,12 @@ static bool has(std::vector<Pos> moves, Pos p) {
 // A pawn moves straight but captures diagonally: these are separate rules.
 static void blocked_pawn_can_still_capture() {
     Board board;
-    Pawn pawn(Pos(4, 3), true);
-    Rook blocker(Pos(4, 4), false);
-    Knight enemy(Pos(3, 4), false);
-    Knight friendly(Pos(5, 4), true);
-    board.place(&pawn);
-    board.place(&blocker);
-    board.place(&enemy);
-    board.place(&friendly);
+    Piece* pawn = board.place(std::make_unique<Pawn>(Pos(4, 3), true));
+    board.place(std::make_unique<Rook>(Pos(4, 4), false));
+    board.place(std::make_unique<Knight>(Pos(3, 4), false));
+    board.place(std::make_unique<Knight>(Pos(5, 4), true));
 
-    std::vector<Pos> moves = pawn.getPossibleMoves(&board);
+    std::vector<Pos> moves = pawn->getPossibleMoves(&board);
 
     assert(has(moves, Pos(3, 4)));
     assert(!has(moves, Pos(5, 4)));
@@ -32,14 +29,11 @@ static void blocked_pawn_can_still_capture() {
 
 static void pawn_with_a_blocked_double_step_can_still_capture() {
     Board board;
-    Pawn pawn(Pos(4, 1), true);
-    Rook blocker(Pos(4, 3), false);
-    Knight enemy(Pos(5, 2), false);
-    board.place(&pawn);
-    board.place(&blocker);
-    board.place(&enemy);
+    Piece* pawn = board.place(std::make_unique<Pawn>(Pos(4, 1), true));
+    board.place(std::make_unique<Rook>(Pos(4, 3), false));
+    board.place(std::make_unique<Knight>(Pos(5, 2), false));
 
-    std::vector<Pos> moves = pawn.getPossibleMoves(&board);
+    std::vector<Pos> moves = pawn->getPossibleMoves(&board);
 
     assert(has(moves, Pos(4, 2)));
     assert(has(moves, Pos(5, 2)));

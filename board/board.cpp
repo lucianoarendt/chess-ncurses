@@ -1,9 +1,11 @@
 #include "board.h"
+#include "pieces/piece_factory.h"
 #include "pos.h"
 #include "pieces/piece.h"
 #include "vector"
 #include <algorithm>
 #include <cstdlib>
+#include <utility>
 
 template <typename Container, typename T>
 bool found(const Container& vec, const T& item) {
@@ -18,13 +20,17 @@ Board::Board(){
 
 Piece* Board::getPiece(Pos pos){
     if(!validChessPos(pos)) return nullptr;
-    return this->board[pos.x][pos.y];
+    return this->board[pos.x][pos.y].get();
 }
 
-void Board::place(Piece *p){
-    if(p == nullptr) return;
+//The board becomes the owner of the piece and returns a pointer just to look at it
+Piece* Board::place(std::unique_ptr<Piece> p){
+    if(p == nullptr) return nullptr;
     
-    this->board[p->getPos().x][p->getPos().y] = p;
+    Pos pos = p->getPos();
+    this->board[pos.x][pos.y] = std::move(p);
+
+    return this->getPiece(pos);
 }
 
 bool Board::getTurnColor(){
@@ -33,17 +39,19 @@ bool Board::getTurnColor(){
 
 bool Board::hasLegalMoves(){
     for(auto& row: this->board){
-        for(Piece* p: row){
+        for(auto& square: row){
+            //moveBrute empties the square, so keep the pointer
+            Piece* p = square.get();
             if(p != nullptr && p->getColor() == this->turnColor)
             for(Pos pMoves: p->getPossibleMoves(this)){
                 //The resulting board should not have a check in the current color king
                 Move m = this->moveBrute(p->getPos(), pMoves);
                 if(!this->hasCheck(this->turnColor)){
-                    this->undoMoveBrute(m);
+                    this->undoMoveBrute(std::move(m));
                     
                     return true;
                 } 
-                this->undoMoveBrute(m);
+                this->undoMoveBrute(std::move(m));
             }
         }
     }
@@ -58,7 +66,6 @@ bool Board::isCheckmate(){
     );
 }
 
-//TO_OPTIMIZE AND TO_REFACTOR
 bool Board::isStalemate(){
     return (
         !this->hasLegalMoves() &&
@@ -85,13 +92,11 @@ Move Board::moveBrute(Pos from, Pos to){
         capturedAt = to;
     }
 
-    Piece* captured = this->getPiece(capturedAt);
+    //The captured piece leaves the board, but stays alive inside the Move
+    std::unique_ptr<Piece> captured = std::move(this->board[capturedAt.x][capturedAt.y]);
 
-    Move ret{movingPiece, from, to, captured, capturedAt};
-    this->board[to.x][to.y] = movingPiece;
-
-    this->board[from.x][from.y] = nullptr;
-    if(isEnPassantCapture(movingPiece, to)) this->board[capturedAt.x][capturedAt.y] = nullptr;
+    Move ret{movingPiece, from, to, std::move(captured), capturedAt};
+    this->board[to.x][to.y] = std::move(this->board[from.x][from.y]);
     
     movingPiece->setPos(to);
     
@@ -99,18 +104,21 @@ Move Board::moveBrute(Pos from, Pos to){
 }
 
 void Board::undoMoveBrute(Move m){
-    this->board[m.to.x][m.to.y] = nullptr;
-    this->board[m.from.x][m.from.y] = m.moved;
-    this->board[m.capturedAt.x][m.capturedAt.y] = m.captured;
-
-
+    this->board[m.from.x][m.from.y] = std::move(this->board[m.to.x][m.to.y]);
+    this->board[m.capturedAt.x][m.capturedAt.y] = std::move(m.captured);
 
     m.moved->setPos(m.from);
 }
 
+bool Board::move(Pos ipos, Pos fpos){
+    return this->move(ipos, fpos, 'Q');
+}
+
 //if the given movement is invalid returns false 
 //if it is valid the piece moves and the functions returns true
-bool Board::move(Pos ipos, Pos fpos){
+bool Board::move(Pos ipos, Pos fpos, char prom){
+    if(prom != 'Q' && prom != 'R' && prom != 'B' && prom != 'N') return false;
+
     Piece* movingPiece = this->getPiece(ipos);
     
     //There should be a piece in the start position
@@ -126,7 +134,7 @@ bool Board::move(Pos ipos, Pos fpos){
     //The resulting board should not have a check in the current color king
     Move move = this->moveBrute(ipos, fpos);
     if(this->hasCheck(this->turnColor)){
-        this->undoMoveBrute(move);
+        this->undoMoveBrute(std::move(move));
         
         return false;
     } 
@@ -135,6 +143,14 @@ bool Board::move(Pos ipos, Pos fpos){
     if(move.moved->getName() == 'P' && abs(move.to.y - move.from.y) == 2)
         enPassantTarget = move.to - Pos(0,move.moved->getColor()?1:-1);
 
+    //do promotion
+    if(movingPiece->getName() == 'P' &&
+      (movingPiece->getColor() ? (fpos.y==7) : (fpos.y==0))){
+        //The pawn is destroyed here: do not use movingPiece or move.moved after this
+        this->board[fpos.x][fpos.y] = makePiece(prom, fpos, movingPiece->getColor());
+
+    }
+    
     //Pass the turn to the other color
     this->turnColor = !this->turnColor;
     return true;
@@ -145,7 +161,8 @@ bool Board::hasCheck(bool color){
     Pos king = this->findKing(color)->getPos();
 
     for(auto& row: this->board){
-        for(Piece* p: row){
+        for(auto& square: row){
+            Piece* p = square.get();
             if(p == nullptr) continue;
 
             std::vector<Pos> possibleMoves = p->getPossibleMoves(this);
@@ -161,7 +178,8 @@ bool Board::hasCheck(bool color){
 
 Piece* Board::findKing(bool color){
     for(auto& row: this->board){
-        for(Piece* p: row){
+        for(auto& square: row){
+            Piece* p = square.get();
             if(p!=nullptr && p->getColor() == color && p->getName() == 'K') 
                 return p;
         }

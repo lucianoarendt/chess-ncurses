@@ -1,6 +1,7 @@
 #undef NDEBUG  // keep assert enabled in every build type
 #include <algorithm>
 #include <cassert>
+#include <memory>
 #include <vector>
 #include "../board/board.h"
 #include "../board/pieces/pawn.h"
@@ -12,12 +13,10 @@ static bool has(std::vector<Pos> moves, Pos p) {
 
 static void enemy_two_squares_ahead_blocks_only_the_double_step() {
     Board board;
-    Pawn pawn(Pos(4, 1), true);
-    Rook enemy(Pos(4, 3), false);
-    board.place(&pawn);
-    board.place(&enemy);
+    Piece* pawn = board.place(std::make_unique<Pawn>(Pos(4, 1), true));
+    board.place(std::make_unique<Rook>(Pos(4, 3), false));
 
-    std::vector<Pos> moves = pawn.getPossibleMoves(&board);
+    std::vector<Pos> moves = pawn->getPossibleMoves(&board);
 
     assert(has(moves, Pos(4, 2)));
     assert(moves.size() == 1);
@@ -26,12 +25,10 @@ static void enemy_two_squares_ahead_blocks_only_the_double_step() {
 // A pawn can neither capture straight ahead nor jump over a piece.
 static void enemy_right_ahead_blocks_both_steps() {
     Board board;
-    Pawn pawn(Pos(4, 1), true);
-    Rook enemy(Pos(4, 2), false);
-    board.place(&pawn);
-    board.place(&enemy);
+    Piece* pawn = board.place(std::make_unique<Pawn>(Pos(4, 1), true));
+    board.place(std::make_unique<Rook>(Pos(4, 2), false));
 
-    assert(pawn.getPossibleMoves(&board).empty());
+    assert(pawn->getPossibleMoves(&board).empty());
 }
 
 int main() {

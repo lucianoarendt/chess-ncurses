@@ -19,6 +19,7 @@ protected:
 
     std::vector<Pos> getDefaultPossibleMoves(Board* board);
 public:
+    virtual ~Piece() = default;
     virtual std::vector<Pos> getPossibleMoves(Board* board) = 0;
     char getName();
     bool getColor();

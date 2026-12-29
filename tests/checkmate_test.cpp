@@ -1,5 +1,6 @@
 #undef NDEBUG  // keep assert enabled in every build type
 #include <cassert>
+#include <memory>
 #include "../board/board.h"
 #include "../board/pieces/king.h"
 #include "../board/pieces/pawn.h"
@@ -9,18 +10,12 @@
 // The king is trapped behind its own pawns.
 static void check_without_escape_is_checkmate() {
     Board board;
-    King white_king(Pos(7, 0), true);
-    Rook white_rook(Pos(0, 0), true);
-    King black_king(Pos(7, 7), false);
-    Pawn pawn_f(Pos(5, 6), false);
-    Pawn pawn_g(Pos(6, 6), false);
-    Pawn pawn_h(Pos(7, 6), false);
-    board.place(&white_king);
-    board.place(&white_rook);
-    board.place(&black_king);
-    board.place(&pawn_f);
-    board.place(&pawn_g);
-    board.place(&pawn_h);
+    board.place(std::make_unique<King>(Pos(7, 0), true));
+    board.place(std::make_unique<Rook>(Pos(0, 0), true));
+    board.place(std::make_unique<King>(Pos(7, 7), false));
+    board.place(std::make_unique<Pawn>(Pos(5, 6), false));
+    board.place(std::make_unique<Pawn>(Pos(6, 6), false));
+    board.place(std::make_unique<Pawn>(Pos(7, 6), false));
 
     assert(!board.isCheckmate());
     assert(board.move(Pos(0, 0), Pos(0, 7)));
@@ -31,20 +26,13 @@ static void check_without_escape_is_checkmate() {
 // Same position, but another piece can step in front of the king.
 static void check_that_can_be_blocked_is_not_checkmate() {
     Board board;
-    King white_king(Pos(7, 0), true);
-    Rook white_rook(Pos(0, 0), true);
-    King black_king(Pos(7, 7), false);
-    Pawn pawn_f(Pos(5, 6), false);
-    Pawn pawn_g(Pos(6, 6), false);
-    Pawn pawn_h(Pos(7, 6), false);
-    Rook black_rook(Pos(1, 3), false);
-    board.place(&white_king);
-    board.place(&white_rook);
-    board.place(&black_king);
-    board.place(&pawn_f);
-    board.place(&pawn_g);
-    board.place(&pawn_h);
-    board.place(&black_rook);
+    board.place(std::make_unique<King>(Pos(7, 0), true));
+    board.place(std::make_unique<Rook>(Pos(0, 0), true));
+    board.place(std::make_unique<King>(Pos(7, 7), false));
+    board.place(std::make_unique<Pawn>(Pos(5, 6), false));
+    board.place(std::make_unique<Pawn>(Pos(6, 6), false));
+    board.place(std::make_unique<Pawn>(Pos(7, 6), false));
+    board.place(std::make_unique<Rook>(Pos(1, 3), false));
 
     assert(board.move(Pos(0, 0), Pos(0, 7)));
     assert(board.hasCheck(false));
@@ -54,12 +42,9 @@ static void check_that_can_be_blocked_is_not_checkmate() {
 
 static void stalemate_is_not_checkmate() {
     Board board;
-    King white_king(Pos(7, 0), true);
-    Queen queen(Pos(1, 0), true);
-    King black_king(Pos(0, 7), false);
-    board.place(&white_king);
-    board.place(&queen);
-    board.place(&black_king);
+    board.place(std::make_unique<King>(Pos(7, 0), true));
+    board.place(std::make_unique<Queen>(Pos(1, 0), true));
+    board.place(std::make_unique<King>(Pos(0, 7), false));
 
     assert(board.move(Pos(1, 0), Pos(1, 5)));
     assert(board.isStalemate());

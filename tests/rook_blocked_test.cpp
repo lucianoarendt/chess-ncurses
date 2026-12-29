@@ -1,6 +1,7 @@
 #undef NDEBUG  // keep assert enabled in every build type
 #include <algorithm>
 #include <cassert>
+#include <memory>
 #include <vector>
 #include "../board/board.h"
 #include "../board/pieces/pawn.h"
@@ -14,15 +15,12 @@ static bool has(std::vector<Pos> moves, Pos p) {
 int main() {
     // Arrange
     Board board;
-    Rook rook(Pos(3, 3), false);
-    Pawn friendly(Pos(3, 5), false);
-    Pawn enemy(Pos(5, 3), true);
-    board.place(&rook);
-    board.place(&friendly);
-    board.place(&enemy);
+    Piece* rook = board.place(std::make_unique<Rook>(Pos(3, 3), false));
+    board.place(std::make_unique<Pawn>(Pos(3, 5), false));
+    board.place(std::make_unique<Pawn>(Pos(5, 3), true));
 
     // Act
-    std::vector<Pos> moves = rook.getPossibleMoves(&board);
+    std::vector<Pos> moves = rook->getPossibleMoves(&board);
 
     // Assert: a friend blocks its own square
     assert(has(moves, Pos(3, 4)));

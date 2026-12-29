@@ -10,6 +10,7 @@ add_library(chess_core
     board/pos.cpp
     board/board.cpp
     board/pieces/piece.cpp
+    board/pieces/piece_factory.cpp
     board/pieces/pawn.cpp
     board/pieces/knight.cpp
     board/pieces/bishop.cpp
@@ -105,3 +106,8 @@ add_executable(checkmate_tests tests/checkmate_test.cpp)
 target_link_libraries(checkmate_tests PRIVATE chess_core)
 add_test(NAME checkmate COMMAND checkmate_tests)
 set_tests_properties(checkmate PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure
+
+add_executable(promotion_tests tests/promotion_test.cpp)
+target_link_libraries(promotion_tests PRIVATE chess_core)
+add_test(NAME promotion COMMAND promotion_tests)
+set_tests_properties(promotion PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure

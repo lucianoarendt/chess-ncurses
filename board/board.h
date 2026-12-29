@@ -1,14 +1,15 @@
 #ifndef _NCC_BOARD_
 #define _NCC_BOARD_
 #include "pos.h"
-#include "move.h"
 #include <optional>
+#include <memory>
+#include "move.h"
 
 class Piece;
 
 class Board{
 private:
-    Piece* board[8][8];
+    std::unique_ptr<Piece> board[8][8]; //the board owns its pieces
 
     bool turnColor = 1;
     Piece* findKing(bool color);
@@ -21,8 +22,9 @@ private:
 public:
     Board();
     Piece* getPiece(Pos pos);
-    void place(Piece* pos);
+    Piece* place(std::unique_ptr<Piece> p);
     bool move(Pos ipos, Pos fpos);
+    bool move(Pos ipos, Pos fpos, char prom);
     bool hasCheck(bool color);
     bool isStalemate();
     bool isCheckmate();
