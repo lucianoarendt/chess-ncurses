@@ -6,6 +6,10 @@ Pawn::Pawn(Pos p, bool color)
     
 }
 
+bool Pawn::isOnStartingRank(){
+    return this->color?(this->pos.y == 1):(this->pos.y == 6);
+}
+
 std::vector<Pos> Pawn::getPossibleMoves(Board* board){
     std::vector<Pos> possibleMoves;
     Pos dir = this->color?Pos(0,1):Pos(0,-1);
@@ -13,19 +17,6 @@ std::vector<Pos> Pawn::getPossibleMoves(Board* board){
     auto addPossibleMove = [&](Pos p) {
         if(validChessPos(p)) possibleMoves.push_back(p);
     };
-
-    Pos currMove = this->pos+dir;
-    if(board->getPiece(currMove) != nullptr)
-        return possibleMoves;
-    
-    addPossibleMove(currMove);
-    
-    currMove = this->pos+dir*2;
-    if(this->firstMove && board->getPiece(currMove) != nullptr)
-        return possibleMoves;
-        
-    addPossibleMove(currMove);
-    
 
     Pos left(-1,0), right(1,0);
     Piece* toCapturePiece = board->getPiece(left+dir+pos);
@@ -37,6 +28,16 @@ std::vector<Pos> Pawn::getPossibleMoves(Board* board){
     if(toCapturePiece!=nullptr && toCapturePiece->getColor() != this->getColor()){
         addPossibleMove(right+dir+pos);
     }
+
+    Pos currMove = this->pos+dir;
+    if(board->getPiece(currMove) != nullptr)
+        return possibleMoves;
+    
+    addPossibleMove(currMove);
+    
+    currMove = this->pos+dir*2;
+    if(this->isOnStartingRank() && board->getPiece(currMove) == nullptr)
+        addPossibleMove(currMove);
 
     return possibleMoves;
 }

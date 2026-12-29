@@ -75,3 +75,13 @@ add_executable(pawn_blocked_tests tests/pawn_blocked_test.cpp)
 target_link_libraries(pawn_blocked_tests PRIVATE chess_core)
 add_test(NAME pawn_blocked COMMAND pawn_blocked_tests)
 set_tests_properties(pawn_blocked PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure
+
+add_executable(pawn_capture_tests tests/pawn_capture_test.cpp)
+target_link_libraries(pawn_capture_tests PRIVATE chess_core)
+add_test(NAME pawn_capture COMMAND pawn_capture_tests)
+set_tests_properties(pawn_capture PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure
+
+add_executable(pawn_double_step_tests tests/pawn_double_step_test.cpp)
+target_link_libraries(pawn_double_step_tests PRIVATE chess_core)
+add_test(NAME pawn_double_step COMMAND pawn_double_step_tests)
+set_tests_properties(pawn_double_step PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure

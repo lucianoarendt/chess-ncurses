@@ -5,7 +5,7 @@
 
 class Pawn : public Piece{
     private:
-        bool firstMove = true;
+        bool isOnStartingRank();
     public:
         Pawn(Pos p, bool color);
         std::vector<Pos> getPossibleMoves(Board* board) override;
