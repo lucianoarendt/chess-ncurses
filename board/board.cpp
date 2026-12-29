@@ -38,21 +38,19 @@ bool Board::isStalemate(){
             if(p != nullptr && p->getColor() == this->turnColor)
             for(Pos pMoves: p->getPossibleMoves(this)){
                 //The resulting board should not have a check in the current color king
-                Piece* captured = this->getPiece(pMoves);
-                this->board[pMoves.x][pMoves.y] = p;
+                Move m = this->moveBrute(p->getPos(), pMoves);
                 if(!this->hasCheck(this->turnColor)){
-                    this->board[p->getPos().x][p->getPos().y] = p;
-                    this->board[pMoves.x][pMoves.y] = captured;
+                    this->undoMoveBrute(m);
                     
                     return false;
                 } 
-                this->board[p->getPos().x][p->getPos().y] = p;
-                this->board[pMoves.x][pMoves.y] = captured;
+                this->undoMoveBrute(m);
             }
         }
     }
 
-    return false;
+    if(this->hasCheck(this->turnColor)) return false;
+    return true;
 }
 
 bool Board::isEnPassantTarget(const Pos& pos) const {
