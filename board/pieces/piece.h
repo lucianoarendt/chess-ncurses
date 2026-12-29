@@ -11,6 +11,7 @@ protected:
     Pos pos;
     std::vector<Pos> *movDirs;
     char name;
+    char code;
     bool color;
     bool restrained;
 
@@ -22,6 +23,7 @@ public:
     char getName();
     bool getColor();
     Pos getPos();
+    char getCode();
     void setPos(Pos pos);
 };
 

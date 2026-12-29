@@ -15,23 +15,23 @@ std::vector<Pos> Pawn::getPossibleMoves(Board* board){
     };
 
     Pos currMove = this->pos+dir;
-    if(board->getPiece(currMove) == NULL){
+    if(board->getPiece(currMove) == nullptr){
         addPossibleMove(currMove);
     }
     
     currMove = this->pos+dir*2;
-    if(this->firstMove && board->getPiece(currMove) == NULL){
+    if(this->firstMove && board->getPiece(currMove) == nullptr){
         addPossibleMove(currMove);
     }
 
     Pos left(-1,0), right(1,0);
     Piece* toCapturePiece = board->getPiece(left+dir+pos);
-    if(toCapturePiece!=NULL && toCapturePiece->getColor() != this->getColor()){
+    if(toCapturePiece!=nullptr && toCapturePiece->getColor() != this->getColor()){
         addPossibleMove(left+dir+pos);
     }
 
     toCapturePiece = board->getPiece(right+dir+pos);
-    if(toCapturePiece!=NULL && toCapturePiece->getColor() != this->getColor()){
+    if(toCapturePiece!=nullptr && toCapturePiece->getColor() != this->getColor()){
         addPossibleMove(right+dir+pos);
     }
 

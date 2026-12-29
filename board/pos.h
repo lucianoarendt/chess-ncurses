@@ -9,7 +9,7 @@ public:
     Pos operator+(Pos const& obj);
     Pos operator-(Pos const& obj);
     Pos operator*(int obj);
-    bool operator==(Pos const& obj);
+    bool operator==(Pos const& obj) const;
     bool operator!=(Pos const& obj);
 };
 

@@ -60,3 +60,18 @@ add_executable(rook_blocked_tests tests/rook_blocked_test.cpp)
 target_link_libraries(rook_blocked_tests PRIVATE chess_core)
 add_test(NAME rook_blocked COMMAND rook_blocked_tests)
 set_tests_properties(rook_blocked PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure
+
+add_executable(capture_tests tests/capture_test.cpp)
+target_link_libraries(capture_tests PRIVATE chess_core)
+add_test(NAME capture COMMAND capture_tests)
+set_tests_properties(capture PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure
+
+add_executable(check_tests tests/check_test.cpp)
+target_link_libraries(check_tests PRIVATE chess_core)
+add_test(NAME check COMMAND check_tests)
+set_tests_properties(check PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure
+
+add_executable(pawn_blocked_tests tests/pawn_blocked_test.cpp)
+target_link_libraries(pawn_blocked_tests PRIVATE chess_core)
+add_test(NAME pawn_blocked COMMAND pawn_blocked_tests)
+set_tests_properties(pawn_blocked PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure

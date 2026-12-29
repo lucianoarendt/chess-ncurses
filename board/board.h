@@ -8,9 +8,10 @@ class Board{
 private:
     Piece* board[8][8];
 
-    Piece* pieces[2][16];
-
     bool turnColor = 1;
+    Piece* findKing(bool color);
+    Piece* moveBrute(Piece* p, Pos pos);
+    void undoMoveBrute(Piece* captured, Pos ipos, Pos fpos);
 public:
     Board();
     Piece* getPiece(Pos pos);

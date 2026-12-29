@@ -4,7 +4,6 @@
 
 Piece::Piece(Pos p, bool color, char name, std::vector<Pos> movDirs, bool restrained){
     this->name = name;
-
     this->pos.x = p.x;
     this->pos.y = p.y;
 
@@ -13,6 +12,10 @@ Piece::Piece(Pos p, bool color, char name, std::vector<Pos> movDirs, bool restra
     this->color = color;
 
     this->restrained = restrained;
+}
+
+char Piece::getCode(){
+    return this->code;
 }
 
 std::vector<Pos> Piece::getDefaultPossibleMoves(Board* board){
@@ -27,7 +30,7 @@ std::vector<Pos> Piece::getDefaultPossibleMoves(Board* board){
             if(validChessPos(currMove)){
 
                 Piece* p = board->getPiece(currMove);
-                if(p != NULL){ //stops moving in the current direction if finds a piece
+                if(p != nullptr){ //stops moving in the current direction if finds a piece
                     if(p->color != this->color) //if the piece found is in the oposite side adds the square as a possible move
                         possibleMoves.push_back(currMove);
 

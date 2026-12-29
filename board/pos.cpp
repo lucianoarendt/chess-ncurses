@@ -29,7 +29,7 @@ Pos Pos::operator*(int obj){
     return ret;
 }
 
-bool Pos::operator==(Pos const& obj){
+bool Pos::operator==(Pos const& obj) const {
     return this->x == obj.x && this->y == obj.y;
 }
 bool Pos::operator!=(Pos const& obj){
