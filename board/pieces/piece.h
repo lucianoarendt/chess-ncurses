@@ -23,7 +23,6 @@ public:
     char getName();
     bool getColor();
     Pos getPos();
-    char getCode();
     void setPos(Pos pos);
 };
 

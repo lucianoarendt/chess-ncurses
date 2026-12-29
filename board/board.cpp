@@ -96,7 +96,7 @@ bool Board::move(Pos ipos, Pos fpos){
         return false;
     } 
 
-    //if all the above criteria are met, kills the captured piece, if there is one,
+    //Pass the turn to the other color
     this->turnColor = !this->turnColor;
     return true;
 }

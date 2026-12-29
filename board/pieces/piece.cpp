@@ -14,10 +14,6 @@ Piece::Piece(Pos p, bool color, char name, std::vector<Pos> movDirs, bool restra
     this->restrained = restrained;
 }
 
-char Piece::getCode(){
-    return this->code;
-}
-
 std::vector<Pos> Piece::getDefaultPossibleMoves(Board* board){
     std::vector<Pos> possibleMoves;
 
