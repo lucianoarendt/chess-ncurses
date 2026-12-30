@@ -4,6 +4,7 @@
 #include <optional>
 #include <memory>
 #include "move.h"
+#include "castling.h"
 
 class Piece;
 
@@ -20,16 +21,17 @@ private:
     bool isEnPassantCapture(Piece* p, Pos to);
     bool hasLegalMoves();
 
-    bool ksCastleMoved[2] = {false,false}, qsCastleMoved[2] = {false,false};
-    bool isCastling(Piece* king, Pos to);
-    bool executeCastling(Pos from, Pos to);
+    // canCastle only asks and castle only acts, so a refused castling has nothing to undo
+    CastlingRights castlingRights;
+    bool canCastle(const Castling& castling);
+    Move castle(const Castling& castling);
+    bool wouldBeInCheck(Pos from, Pos to);
 
     bool isValidMove(Pos from, Pos to);
     bool isValidPromotion(char promotion) const;
 
     void updateEnPassant(const Move& move);
     void promotePawn(Pos pos, char promotion);
-    void updateCastlingRights(const Move& move);
 public:
     Board();
     Piece* getPiece(Pos pos);

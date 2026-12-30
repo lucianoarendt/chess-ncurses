@@ -9,6 +9,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_library(chess_core
     board/pos.cpp
     board/board.cpp
+    board/castling.cpp
     board/pieces/piece.cpp
     board/pieces/piece_factory.cpp
     board/pieces/pawn.cpp

@@ -37,6 +37,8 @@ bool Board::getTurnColor(){
     return this->turnColor;
 }
 
+// Castling can be ignored here: when it is legal, the king's single step to
+// the square it crosses is legal too, so there is already another legal move.
 bool Board::hasLegalMoves(){
     for(auto& row: this->board){
         for(auto& square: row){
@@ -110,85 +112,42 @@ void Board::undoMoveBrute(Move m){
     m.moved->setPos(m.from);
 }
 
-bool Board::isCastling(Piece* king, Pos to) {
-    if (king == nullptr || king->getName() != 'K')
+// Answers "is this castling legal?" and leaves the board as it was
+bool Board::canCastle(const Castling& castling) {
+    if (!castlingRights.has(castling.color, castling.side))
         return false;
 
-    const bool color = king->getColor();
-    const Pos kingPos = king->getPos();
-
-    // King must be on its initial square
-    if (kingPos != (color ? Pos(4, 0) : Pos(4, 7)))
+    // The rights do not know the pieces: the corner may be empty in a custom position
+    Piece* rook = getPiece(castling.rookFrom);
+    if (rook == nullptr || rook->getName() != 'R' || rook->getColor() != castling.color)
         return false;
 
-    if (to.y != kingPos.y)
-        return false;
-
-    const bool kingSide = to == (color ? Pos(6, 0) : Pos(6, 7));
-    const bool queenSide = to == (color ? Pos(2, 0) : Pos(2, 7));
-
-    if (!kingSide && !queenSide)
-        return false;
-
-    // Check whether the king or corresponding rook has moved
-    if (kingSide && ksCastleMoved[color])
-        return false;
-
-    if (queenSide && qsCastleMoved[color])
-        return false;
-
-    // Check the squares between the king and the rook
-    const int direction = kingSide ? 1 : -1;
-
-    for (int x = kingPos.x + direction;
-         x != (kingSide ? 7 : 0);
-         x += direction) {
-
-        if (getPiece(Pos(x, kingPos.y)) != nullptr)
+    const int direction = castling.rookFrom.x > castling.kingFrom.x ? 1 : -1;
+    for (int x = castling.kingFrom.x + direction; x != castling.rookFrom.x; x += direction)
+        if (getPiece(Pos(x, castling.kingFrom.y)) != nullptr)
             return false;
-    }
 
-    // Check whether the rook exists and has the correct color
-    Piece* rook = getPiece(Pos(kingSide ? 7 : 0, kingPos.y));
-
-    if (rook == nullptr ||
-        rook->getName() != 'R' ||
-        rook->getColor() != color)
-        return false;
-
-    return true;
+    // The king cannot leave, cross or reach an attacked square. The rook can.
+    return !hasCheck(castling.color) &&
+           !wouldBeInCheck(castling.kingFrom, castling.rookTo) &&
+           !wouldBeInCheck(castling.kingFrom, castling.kingTo);
 }
 
-bool Board::executeCastling(Pos from, Pos to) {
-    const bool kingSide = to.x > from.x;
+// Returns the king's half, so Board::move can treat it like any other move
+Move Board::castle(const Castling& castling) {
+    moveBrute(castling.rookFrom, castling.rookTo);
+    return moveBrute(castling.kingFrom, castling.kingTo);
+}
 
-    Pos rookFrom = {
-        kingSide ? 7 : 0,
-        from.y
-    };
+// Tries the move, looks at the mover's king and takes the move back
+bool Board::wouldBeInCheck(Pos from, Pos to) {
+    const bool color = getPiece(from)->getColor();
 
-    Pos rookTo = {
-        kingSide ? 5 : 3,
-        from.y
-    };
+    Move attempt = moveBrute(from, to);
+    const bool inCheck = hasCheck(color);
+    undoMoveBrute(std::move(attempt));
 
-    Move kingMove = moveBrute(from, to);
-    Move rookMove = moveBrute(rookFrom, rookTo);
-
-    if (hasCheck(turnColor)) {
-        undoMoveBrute(std::move(rookMove));
-        undoMoveBrute(std::move(kingMove));
-        return false;
-    }
-
-    updateCastlingRights(kingMove);
-    updateCastlingRights(rookMove);
-
-    updateEnPassant(kingMove);
-
-    turnColor = !turnColor;
-
-    return true;
+    return inCheck;
 }
 
 //if the given movement is invalid returns false 
@@ -199,14 +158,22 @@ bool Board::move(Pos from, Pos to, char promotion) {
     if (piece == nullptr)
         return false;
 
-    if(this->isCastling(piece, to)){
-        this->executeCastling(from, to);
-        return true;
-    }
-
-    if (!isValidMove(from, to))
+    // This check came from isValidMove: castling needs it too
+    if (piece->getColor() != turnColor)
         return false;
 
+    std::optional<Castling> castling;
+    if (piece->getName() == 'K')
+        castling = Castling::fromKingMove(turnColor, from, to);
+
+    // Every refusal happens before the board changes, so from here on both
+    // kinds of move share the same path and there is nothing to undo
+    if (castling) {
+        if (!canCastle(*castling))
+            return false;
+    } else if (!isValidMove(from, to) || wouldBeInCheck(from, to)) {
+        return false;
+    }
 
     const bool isPromotion =
         piece->getName() == 'P' &&
@@ -215,15 +182,10 @@ bool Board::move(Pos from, Pos to, char promotion) {
     if (isPromotion && !isValidPromotion(promotion))
         return false;
 
-    Move move = moveBrute(from, to);
-
-    if (hasCheck(turnColor)) {
-        undoMoveBrute(std::move(move));
-        return false;
-    }
+    Move move = castling ? castle(*castling) : moveBrute(from, to);
 
     updateEnPassant(move);
-    updateCastlingRights(move);
+    castlingRights.update(from, to);
 
     if (isPromotion)
         promotePawn(to, promotion);
@@ -235,9 +197,6 @@ bool Board::move(Pos from, Pos to, char promotion) {
 
 bool Board::isValidMove(Pos from, Pos to) {
     Piece* piece = getPiece(from);
-
-    if (piece->getColor() != turnColor)
-        return false;
 
     const auto possibleMoves = piece->getPossibleMoves(this);
 
@@ -271,26 +230,6 @@ void Board::promotePawn(Pos pos, char promotion) {
 
     board[pos.x][pos.y] = makePiece(promotion, pos, color);
 }
-
-void Board::updateCastlingRights(const Move& move) {
-    const char piece = move.moved->getName();
-    bool color = move.moved->getColor();
-
-    if (piece == 'K') {
-        ksCastleMoved[color] = true;
-        qsCastleMoved[color] = true;
-        return;
-    }
-
-    if (piece == 'R') {
-        if (move.from.x == 7)
-            ksCastleMoved[color] = true;
-
-        if (move.from.x == 0)
-            qsCastleMoved[color] = true;
-    }
-}
-
 
 //Returns if there's a check in the king of the given color
 bool Board::hasCheck(bool color){
