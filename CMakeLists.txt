@@ -111,3 +111,13 @@ add_executable(promotion_tests tests/promotion_test.cpp)
 target_link_libraries(promotion_tests PRIVATE chess_core)
 add_test(NAME promotion COMMAND promotion_tests)
 set_tests_properties(promotion PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure
+
+add_executable(castling_tests tests/castling_test.cpp)
+target_link_libraries(castling_tests PRIVATE chess_core)
+add_test(NAME castling COMMAND castling_tests)
+set_tests_properties(castling PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure
+
+add_executable(castling_rules_tests tests/castling_rules_test.cpp)
+target_link_libraries(castling_rules_tests PRIVATE chess_core)
+add_test(NAME castling_rules COMMAND castling_rules_tests)
+set_tests_properties(castling_rules PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure

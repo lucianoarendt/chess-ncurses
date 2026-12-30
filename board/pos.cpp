@@ -5,7 +5,7 @@ Pos::Pos(int x, int y){
     this->y = y;
 }
 
-Pos Pos::operator+(Pos const& obj){
+Pos Pos::operator+(Pos const& obj) const{
     Pos ret = *this;
     ret.x += obj.x;
     ret.y += obj.y;
@@ -13,7 +13,7 @@ Pos Pos::operator+(Pos const& obj){
     return ret;
 };
 
-Pos Pos::operator-(Pos const& obj){
+Pos Pos::operator-(Pos const& obj) const{
     Pos ret = *this;;
     ret.x -= obj.x;
     ret.y -= obj.y;
@@ -21,7 +21,7 @@ Pos Pos::operator-(Pos const& obj){
     return ret;
 };
 
-Pos Pos::operator*(int obj){
+Pos Pos::operator*(int obj) const{
     Pos ret = *this;;
     ret.x *= obj;
     ret.y *= obj;
@@ -32,7 +32,7 @@ Pos Pos::operator*(int obj){
 bool Pos::operator==(Pos const& obj) const {
     return this->x == obj.x && this->y == obj.y;
 }
-bool Pos::operator!=(Pos const& obj){
+bool Pos::operator!=(Pos const& obj) const{
     return !(this->x == obj.x && this->y == obj.y);
 }
 

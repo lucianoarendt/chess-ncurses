@@ -19,12 +19,22 @@ private:
     std::optional<Pos> enPassantTarget;
     bool isEnPassantCapture(Piece* p, Pos to);
     bool hasLegalMoves();
+
+    bool ksCastleMoved[2] = {false,false}, qsCastleMoved[2] = {false,false};
+    bool isCastling(Piece* king, Pos to);
+    bool executeCastling(Pos from, Pos to);
+
+    bool isValidMove(Pos from, Pos to);
+    bool isValidPromotion(char promotion) const;
+
+    void updateEnPassant(const Move& move);
+    void promotePawn(Pos pos, char promotion);
+    void updateCastlingRights(const Move& move);
 public:
     Board();
     Piece* getPiece(Pos pos);
     Piece* place(std::unique_ptr<Piece> p);
-    bool move(Pos ipos, Pos fpos);
-    bool move(Pos ipos, Pos fpos, char prom);
+    bool move(Pos ipos, Pos fpos, char prom = 'Q');
     bool hasCheck(bool color);
     bool isStalemate();
     bool isCheckmate();
