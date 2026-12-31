@@ -4,15 +4,17 @@
 #include "pieces/piece_factory.h"
 #include "pos.h"
 #include <cctype>
+#include <cstddef>
 #include <memory>
 #include <utility>
 #include <stdexcept>
 #include <sstream>
+#include <optional>
 
 Board boardFromFen(const std::string& fen){
     std::istringstream fields(fen);
-    std::string pieces, turn, cr;
-    fields >> pieces >> turn >> cr; // each >> reads up to the next space
+    std::string pieces, turn, cr, ept;
+    fields >> pieces >> turn >> cr >> ept; // each >> reads up to the next space
 
     CastlingRights castlingRights = CastlingRights().none();
     for(char c : cr){
@@ -26,7 +28,20 @@ Board boardFromFen(const std::string& fen){
         castlingRights.allow(std::isupper(c), side);
     }
 
-    Board board = Board(turn[0]=='w', castlingRights);
+    // en passant target logic
+    std::optional<Pos> enPassantTarget;
+    if(ept == "-"){
+        enPassantTarget = std::nullopt;
+    }else{
+        if(ept.length() != 2) throw std::invalid_argument("Invalid En Passant Target");
+        Pos epPos = Pos(ept[0] - 'a', ept[1] - '0' -1);
+        if(!validChessPos(epPos)) throw std::invalid_argument("En Passant Target position out of bounds");
+
+        enPassantTarget = epPos;
+    }
+
+    bool bturn = turn[0]=='w';
+    Board board = Board(bturn, castlingRights, enPassantTarget);
 
     int y = 7;
     int x = 0;
@@ -55,5 +70,24 @@ Board boardFromFen(const std::string& fen){
         x++;
     }
 
+    if(enPassantTarget.has_value()){
+        if(enPassantTarget.value().y != (bturn?5:2))
+            throw std::invalid_argument("Invalid En Passant Target");
+
+        Piece* eptPiece = board.getPiece(enPassantTarget.value() + Pos(0,bturn?-1:1));
+        if(eptPiece == nullptr)
+            throw std::invalid_argument("Invalid En Passant Target");
+        
+        if(eptPiece->getName() != 'P')
+            throw std::invalid_argument("Invalid En Passant Target");
+        
+        if(eptPiece->getColor() == bturn)
+            throw std::invalid_argument("Invalid En Passant Target");
+
+        if(board.getPiece(enPassantTarget.value() + Pos(0, bturn ? 1 : -1)) != nullptr
+          || board.getPiece(enPassantTarget.value()) != nullptr)
+            throw std::invalid_argument("Invalid En Passant Target");
+    }
+    
     return board;
 }

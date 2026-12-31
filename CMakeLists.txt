@@ -138,3 +138,13 @@ add_executable(fen_castling_tests tests/fen_castling_test.cpp)
 target_link_libraries(fen_castling_tests PRIVATE chess_core)
 add_test(NAME fen_castling COMMAND fen_castling_tests)
 set_tests_properties(fen_castling PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure
+
+add_executable(fen_en_passant_tests tests/fen_en_passant_test.cpp)
+target_link_libraries(fen_en_passant_tests PRIVATE chess_core)
+add_test(NAME fen_en_passant COMMAND fen_en_passant_tests)
+set_tests_properties(fen_en_passant PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure
+
+add_executable(fen_en_passant_invalid_tests tests/fen_en_passant_invalid_test.cpp)
+target_link_libraries(fen_en_passant_invalid_tests PRIVATE chess_core)
+add_test(NAME fen_en_passant_invalid COMMAND fen_en_passant_invalid_tests)
+set_tests_properties(fen_en_passant_invalid PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure
