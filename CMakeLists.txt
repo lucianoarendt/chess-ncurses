@@ -10,6 +10,7 @@ add_library(chess_core
     board/pos.cpp
     board/board.cpp
     board/castling.cpp
+    board/fen.cpp
     board/pieces/piece.cpp
     board/pieces/piece_factory.cpp
     board/pieces/pawn.cpp
@@ -122,3 +123,8 @@ add_executable(castling_rules_tests tests/castling_rules_test.cpp)
 target_link_libraries(castling_rules_tests PRIVATE chess_core)
 add_test(NAME castling_rules COMMAND castling_rules_tests)
 set_tests_properties(castling_rules PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure
+
+add_executable(fen_pieces_tests tests/fen_pieces_test.cpp)
+target_link_libraries(fen_pieces_tests PRIVATE chess_core)
+add_test(NAME fen_pieces COMMAND fen_pieces_tests)
+set_tests_properties(fen_pieces PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure
