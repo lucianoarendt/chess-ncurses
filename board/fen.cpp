@@ -1,5 +1,6 @@
 #include "fen.h"
 #include "board/board.h"
+#include "board/castling.h"
 #include "pieces/piece_factory.h"
 #include "pos.h"
 #include <cctype>
@@ -8,14 +9,24 @@
 #include <stdexcept>
 #include <sstream>
 
-
-
 Board boardFromFen(const std::string& fen){
     std::istringstream fields(fen);
-    std::string pieces, turn;
-    fields >> pieces >> turn;   // each >> reads up to the next space
+    std::string pieces, turn, cr;
+    fields >> pieces >> turn >> cr; // each >> reads up to the next space
 
-    Board board = Board(turn[0]=='w');
+    CastlingRights castlingRights = CastlingRights().none();
+    for(char c : cr){
+        if(c == '-') break;
+
+        CastlingSide side;
+        if(std::toupper(c) == 'K') side = CastlingSide::King;
+        else if (std::toupper(c) == 'Q') side = CastlingSide::Queen;
+        else throw std::invalid_argument("Invalid castling side");
+
+        castlingRights.allow(std::isupper(c), side);
+    }
+
+    Board board = Board(turn[0]=='w', castlingRights);
 
     int y = 7;
     int x = 0;

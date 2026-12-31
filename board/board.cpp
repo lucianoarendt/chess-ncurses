@@ -1,4 +1,5 @@
 #include "board.h"
+#include "board/castling.h"
 #include "pieces/piece_factory.h"
 #include "pos.h"
 #include "pieces/piece.h"
@@ -12,12 +13,13 @@ bool found(const Container& vec, const T& item) {
     return std::find(vec.begin(), vec.end(), item) != vec.end();
 }
 
-Board::Board(bool turnColor){
+Board::Board(bool turnColor, CastlingRights cr){
     for(int i=0;i<8;i++)
         for(int j=0;j<8;j++)
             this->board[i][j] = nullptr;
 
     this->turnColor = turnColor;
+    this->castlingRights = cr;
 }
 
 Piece* Board::getPiece(Pos pos){

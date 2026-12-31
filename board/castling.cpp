@@ -40,3 +40,20 @@ void CastlingRights::update(Pos from, Pos to) {
         }
     }
 }
+
+CastlingRights CastlingRights::none(){
+    CastlingRights ret = CastlingRights();
+
+    for(bool color: {true, false}){
+        for(CastlingSide side: {CastlingSide::King, CastlingSide::Queen}){
+            ret.allowed[color][static_cast<int>(side)] = false;
+        }
+    }
+
+    return ret;
+}   
+           // nobody can castle
+void CastlingRights::allow(bool color, CastlingSide side){ // gives one right back
+    this->allowed[color][static_cast<int>(side)] = true;
+
+}

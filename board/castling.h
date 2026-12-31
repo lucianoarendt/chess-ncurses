@@ -28,6 +28,8 @@ private:
 public:
     bool has(bool color, CastlingSide side) const;
     void update(Pos from, Pos to);
+    static CastlingRights none();                // nobody can castle
+    void allow(bool color, CastlingSide side);   // gives one right back
 };
 
 #endif
