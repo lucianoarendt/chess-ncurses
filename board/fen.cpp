@@ -1,93 +1,105 @@
 #include "fen.h"
 #include "board/board.h"
 #include "board/castling.h"
+#include "pieces/piece.h"
 #include "pieces/piece_factory.h"
 #include "pos.h"
 #include <cctype>
-#include <cstddef>
-#include <memory>
-#include <utility>
-#include <stdexcept>
-#include <sstream>
 #include <optional>
+#include <sstream>
+#include <stdexcept>
 
-Board boardFromFen(const std::string& fen){
-    std::istringstream fields(fen);
-    std::string pieces, turn, cr, ept;
-    fields >> pieces >> turn >> cr >> ept; // each >> reads up to the next space
+static bool parseTurn(const std::string& text){
+    if(text == "w") return true;
+    if(text == "b") return false;
 
-    CastlingRights castlingRights = CastlingRights().none();
-    for(char c : cr){
-        if(c == '-') break;
+    throw std::invalid_argument("Turn must be w or b");
+}
 
+static CastlingRights parseCastlingRights(const std::string& text){
+    CastlingRights rights = CastlingRights::none();
+    if(text == "-") return rights;
+
+    for(unsigned char c : text){
         CastlingSide side;
         if(std::toupper(c) == 'K') side = CastlingSide::King;
-        else if (std::toupper(c) == 'Q') side = CastlingSide::Queen;
+        else if(std::toupper(c) == 'Q') side = CastlingSide::Queen;
         else throw std::invalid_argument("Invalid castling side");
 
-        castlingRights.allow(std::isupper(c), side);
+        rights.allow(std::isupper(c), side);
     }
 
-    // en passant target logic
-    std::optional<Pos> enPassantTarget;
-    if(ept == "-"){
-        enPassantTarget = std::nullopt;
-    }else{
-        if(ept.length() != 2) throw std::invalid_argument("Invalid En Passant Target");
-        Pos epPos = Pos(ept[0] - 'a', ept[1] - '0' -1);
-        if(!validChessPos(epPos)) throw std::invalid_argument("En Passant Target position out of bounds");
+    return rights;
+}
 
-        enPassantTarget = epPos;
-    }
+static std::optional<Pos> parseEnPassantTarget(const std::string& text){
+    if(text == "-") return std::nullopt;
 
-    bool bturn = turn[0]=='w';
-    Board board = Board(bturn, castlingRights, enPassantTarget);
+    if(text.length() != 2) throw std::invalid_argument("En passant target must be a square, like d6");
 
-    int y = 7;
+    const Pos target(text[0] - 'a', text[1] - '1');
+    if(!validChessPos(target)) throw std::invalid_argument("En passant target is out of bounds");
+
+    return target;
+}
+
+static void placePieces(Board& board, const std::string& text){
     int x = 0;
+    int y = 7;
 
-    for(size_t i = 0; i < pieces.size(); ++i){
-        char pc = pieces[i];
+    for(unsigned char c : text){
+        if(c == '/'){
+            // a slash ends the rank, so the rank must be complete
+            if(x != 8) throw std::invalid_argument("Every rank must have 8 squares");
 
-        if(pc == ' ') break;
-
-        if(pc == '/'){
             x = 0;
             y -= 1;
             continue;
         }
 
-        if(std::isdigit(pc)){
-            x += pc - '0';
+        if(std::isdigit(c)){
+            x += c - '0';
             continue;
         }
 
-        if(!validChessPos(Pos(x,y)))
+        if(!validChessPos(Pos(x, y)))
             throw std::invalid_argument("Piece out of bounds");
 
-        std::unique_ptr<Piece> p = makePiece(std::toupper(pc), Pos(x,y), std::isupper(pc));
-        board.place(std::move(p));
+        board.place(makePiece(std::toupper(c), Pos(x, y), std::isupper(c)));
         x++;
     }
 
-    if(enPassantTarget.has_value()){
-        if(enPassantTarget.value().y != (bturn?5:2))
-            throw std::invalid_argument("Invalid En Passant Target");
+    if(x != 8 || y != 0) throw std::invalid_argument("Board must have 8 ranks of 8 squares");
+}
 
-        Piece* eptPiece = board.getPiece(enPassantTarget.value() + Pos(0,bturn?-1:1));
-        if(eptPiece == nullptr)
-            throw std::invalid_argument("Invalid En Passant Target");
-        
-        if(eptPiece->getName() != 'P')
-            throw std::invalid_argument("Invalid En Passant Target");
-        
-        if(eptPiece->getColor() == bturn)
-            throw std::invalid_argument("Invalid En Passant Target");
+static void checkEnPassantTarget(Board& board, Pos target){
+    const bool isWhiteTurn = board.getTurnColor();
+    const Pos pawnStep(0, isWhiteTurn ? -1 : 1); // the way the enemy pawn moves
 
-        if(board.getPiece(enPassantTarget.value() + Pos(0, bturn ? 1 : -1)) != nullptr
-          || board.getPiece(enPassantTarget.value()) != nullptr)
-            throw std::invalid_argument("Invalid En Passant Target");
-    }
-    
+    if(target.y != (isWhiteTurn ? 5 : 2))
+        throw std::invalid_argument("En passant target is on the wrong rank for this turn");
+
+    Piece* pawn = board.getPiece(target + pawnStep);
+    if(pawn == nullptr || pawn->getName() != 'P' || pawn->getColor() == isWhiteTurn)
+        throw std::invalid_argument("No enemy pawn in front of the en passant target");
+
+    if(board.getPiece(target) != nullptr || board.getPiece(target - pawnStep) != nullptr)
+        throw std::invalid_argument("The pawn could not have jumped over the en passant target");
+}
+
+Board boardFromFen(const std::string& fen){
+    std::istringstream fields(fen);
+    std::string pieces, turn, castling, enPassant;
+
+    if(!(fields >> pieces >> turn >> castling >> enPassant))
+        throw std::invalid_argument("FEN must have pieces, turn, castling and en passant");
+
+    const std::optional<Pos> enPassantTarget = parseEnPassantTarget(enPassant);
+
+    Board board(parseTurn(turn), parseCastlingRights(castling), enPassantTarget);
+    placePieces(board, pieces);
+
+    if(enPassantTarget) checkEnPassantTarget(board, *enPassantTarget);
+
     return board;
 }
