@@ -12,10 +12,12 @@ bool found(const Container& vec, const T& item) {
     return std::find(vec.begin(), vec.end(), item) != vec.end();
 }
 
-Board::Board(){
+Board::Board(bool turnColor){
     for(int i=0;i<8;i++)
         for(int j=0;j<8;j++)
             this->board[i][j] = nullptr;
+
+    this->turnColor = turnColor;
 }
 
 Piece* Board::getPiece(Pos pos){

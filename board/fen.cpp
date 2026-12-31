@@ -3,20 +3,25 @@
 #include "pieces/piece_factory.h"
 #include "pos.h"
 #include <cctype>
-#include <string>
 #include <memory>
 #include <utility>
 #include <stdexcept>
+#include <sstream>
+
 
 
 Board boardFromFen(const std::string& fen){
-    Board board = Board();
+    std::istringstream fields(fen);
+    std::string pieces, turn;
+    fields >> pieces >> turn;   // each >> reads up to the next space
+
+    Board board = Board(turn[0]=='w');
 
     int y = 7;
     int x = 0;
 
-    for(size_t i = 0; i < fen.size(); ++i){
-        char pc = fen[i];
+    for(size_t i = 0; i < pieces.size(); ++i){
+        char pc = pieces[i];
 
         if(pc == ' ') break;
 

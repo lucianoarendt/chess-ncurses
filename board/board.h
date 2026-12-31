@@ -33,7 +33,7 @@ private:
     void updateEnPassant(const Move& move);
     void promotePawn(Pos pos, char promotion);
 public:
-    Board();
+    explicit Board(bool turnColor = true);
     Piece* getPiece(Pos pos);
     Piece* place(std::unique_ptr<Piece> p);
     bool move(Pos ipos, Pos fpos, char prom = 'Q');

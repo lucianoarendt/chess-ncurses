@@ -128,3 +128,8 @@ add_executable(fen_pieces_tests tests/fen_pieces_test.cpp)
 target_link_libraries(fen_pieces_tests PRIVATE chess_core)
 add_test(NAME fen_pieces COMMAND fen_pieces_tests)
 set_tests_properties(fen_pieces PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure
+
+add_executable(fen_turn_tests tests/fen_turn_test.cpp)
+target_link_libraries(fen_turn_tests PRIVATE chess_core)
+add_test(NAME fen_turn COMMAND fen_turn_tests)
+set_tests_properties(fen_turn PROPERTIES TIMEOUT 2)  # turn an infinite loop into a failure
