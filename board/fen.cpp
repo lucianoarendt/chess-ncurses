@@ -16,6 +16,27 @@ static bool parseTurn(const std::string& text){
     throw std::invalid_argument("Turn must be w or b");
 }
 
+// throws if the position cannot happen
+static void checkPosition(Board& board){   
+    int kings[2] = {0, 0};
+    
+    for(int i=0; i<8; i++){
+        for(int j=0; j<8; j++){
+            Piece* p = board.getPiece(Pos(i,j));
+            if(p == nullptr) continue;
+            if(p->getName() == 'K') kings[p->getColor()]++;
+            else if(p->getName() == 'P' && (p->getPos().y == 0 || p->getPos().y == 7))
+                throw std::invalid_argument("Pawn in invalid position");
+        }
+    }
+
+    if(kings[0] != 1 || kings[1] != 1)
+        throw std::invalid_argument("Invalid number of kings");
+
+    if(board.hasCheck(!board.getTurnColor()))
+        throw std::invalid_argument("Moved to a checked position");
+}
+
 static CastlingRights parseCastlingRights(const std::string& text){
     CastlingRights rights = CastlingRights::none();
     if(text == "-") return rights;
@@ -98,6 +119,8 @@ Board boardFromFen(const std::string& fen){
 
     Board board(parseTurn(turn), parseCastlingRights(castling), enPassantTarget);
     placePieces(board, pieces);
+
+    checkPosition(board);
 
     if(enPassantTarget) checkEnPassantTarget(board, *enPassantTarget);
 
